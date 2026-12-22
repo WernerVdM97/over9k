@@ -1,6 +1,6 @@
 {
   "name": "over9k",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A statusline for pi: what this session is, and what it has spent.",
   "keywords": ["pi-package", "pi", "statusline"],
   "license": "MIT",
