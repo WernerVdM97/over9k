@@ -1,0 +1,25 @@
+{
+  "name": "over9k",
+  "version": "0.0.0",
+  "description": "A statusline for pi: what this session is, and what it has spent.",
+  "keywords": ["pi-package", "pi", "statusline"],
+  "license": "MIT",
+  "repository": "github:WernerVdM97/over9k",
+  "type": "module",
+  "pi": { "extensions": ["./extensions/over9k.ts"] },
+  "engines": { "node": ">=22.19.0" },
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "tsc"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.11.0",
+    "@earendil-works/pi-tui": "1.11.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}
