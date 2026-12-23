@@ -166,6 +166,8 @@ class Footer implements Component {
       `added     ${this.segments.extra.join(" ") || "none"}`,
     ];
     if (config.unknown.length) rows.push(`unknown   ${config.unknown.join(" ")} in the config`);
+    if (palette.unknown.length) rows.push(`unknown   ${palette.unknown.join(" ")} in the palette`);
+    if (palette.problem) rows.push(`skipped   ${palette.problem}`);
     for (const [where, why] of this.segments.problems) rows.push(`skipped   ${where}: ${why}`);
     return rows.join("\n");
   }

@@ -66,9 +66,10 @@ test("two plain tiles share one space, a fill keeps its padding", () => {
   assert.equal(strip(bar.rows(100)[0]!).trimEnd(), " a b  c  d");
 });
 
-test("the bar colour: on_accent, the config's, or a palette's own bar", () => {
+test("the bar colour: on_accent or the config's", () => {
   const bg = (conf: string, palette: string) => new Bar(parseConfig(conf), parsePalette(palette), data(), 100).BG;
   assert.equal(bg("", ""), "\x1b[48;2;17;17;27m");
-  assert.equal(bg("color_bar=#010203", "bar=#040506"), "\x1b[48;2;1;2;3m");
-  assert.equal(bg("", "bar=#040506"), "\x1b[48;2;4;5;6m");
+  assert.equal(bg("", "on_accent=#010203"), "\x1b[48;2;1;2;3m");
+  assert.equal(bg("color_bar=#010203", "on_accent=#040506"), "\x1b[48;2;1;2;3m");
+  assert.equal(bg("color_bar=bg_sunk", "bg_sunk=#040506"), "\x1b[48;2;4;5;6m");
 });

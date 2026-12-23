@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { configFile, dataDir, paletteFile, parseConfig } from "../lib/config.ts";
-import { parsePalette } from "../lib/palette.ts";
+import { loadPalette, parsePalette } from "../lib/palette.ts";
 import { Settings } from "../lib/settings.ts";
 import { tempDir } from "./helpers.ts";
 
@@ -40,15 +40,60 @@ test("the palette: environment, config, huemax, built-in", () => {
   assert.equal(paletteFile({ ...env, OVER9K_PALETTE: "/x" }, parseConfig("palette=~/p.env")), "/x");
 });
 
-test("palette names: ours, Catppuccin's, and which sky is meant", () => {
-  assert.equal(parsePalette("").get("purple"), "#cba6f7");
-  assert.equal(parsePalette("").get("mauve"), undefined);
-  assert.equal(parsePalette('purple = "#010203" # note').get("purple"), "#010203");
-  assert.equal(parsePalette("mauve=#010203").get("purple"), "#010203");
-  assert.equal(parsePalette("sky=#010203").get("sky"), "#010203");
-  assert.equal(parsePalette("sky=#010203\nmauve=#040506").get("cyan"), "#010203");
-  assert.equal(parsePalette("bar=#010203").get("bg_sunk"), "#010203");
-  assert.equal(parsePalette("red=nope").get("red"), "#f38ba8");
+const HUES = "red coral orange amber yellow lime green teal cyan sky blue indigo purple magenta pink rose";
+const ROLES = "bg_sunk bg surface_1 surface_2 surface_3 border fg fg_dim fg_mute fg_faint on_accent accent ok warn error info muted";
+const table = (text: string) => {
+  const palette = parsePalette(text, "p.env");
+  return Object.fromEntries(`${HUES} ${ROLES}`.split(" ").map((name) => [name, palette.get(name)]));
+};
+
+test("a palette file: our names count, the rest is listed", () => {
+  const mocha = table("");
+  assert.ok(Object.values(mocha).every((hex) => /^#[0-9a-f]{6}$/.test(hex!)));
+  assert.equal(mocha.purple, "#cba6f7");
+  for (const name of ["mauve", "bar", "toString"]) assert.equal(parsePalette(`${name}=#010203`).get(name), undefined);
+  assert.deepEqual(table('mode=dark\nPurple = "#0A0B0C" # note\nred=nope'), { ...mocha, purple: "#0a0b0c" });
+  const p = parsePalette("nord8=#010203\nred=#010203\nbar=#010203", "p.env");
+  assert.deepEqual([p.source, p.unknown, p.problem], ["p.env", ["nord8", "bar"], ""]);
+  assert.deepEqual(table("bar=#010203"), mocha);
+});
+
+test("a role the file lacks follows its hue", () => {
+  const roles = { accent: "orange", ok: "green", warn: "yellow", error: "red", info: "cyan", muted: "fg_mute", on_accent: "bg_sunk" };
+  for (const [role, from] of Object.entries(roles)) {
+    assert.deepEqual(table(`${from}=#010203`), { ...table(""), [from]: "#010203", [role]: "#010203" });
+    assert.equal(table(`${from}=#010203\n${role}=#040506`)[role], "#040506");
+  }
+});
+
+test("one Catppuccin name does not drop the file", () => {
+  for (const name of ["text", "base", "mauve", "peach", "crust"]) {
+    const file = `bg=#000000\nred=#010101\nsky=#020202\n${name}=#030303`;
+    assert.deepEqual(table(file), { ...table(""), bg: "#000000", red: "#010101", error: "#010101", sky: "#020202" }, name);
+    assert.deepEqual(parsePalette(file, "p.env").unknown, [name]);
+  }
+  // Catppuccin's accents without its base and text
+  const p = parsePalette("red=#010101\nsky=#020202\nmauve=#030303\npeach=#040404", "p.env");
+  assert.deepEqual([p.get("sky"), p.get("purple"), p.unknown, p.problem], ["#020202", "#cba6f7", ["mauve", "peach"], ""]);
+});
+
+test("a whole Catppuccin palette is huemax's to read", () => {
+  const latte = "red=#d20f39\nsky=#04a5e5\nmauve=#8839ef\nbase=#eff1f5\ntext=#4c4f69\naccent=#1e66f5";
+  assert.deepEqual(table(latte), table(""));
+  const p = parsePalette(latte, "p.env");
+  assert.deepEqual([p.source, p.unknown], ["built-in", []]);
+  assert.match(p.problem, /^p\.env: .*Catppuccin.*huemax.*https:/);
+  // bg and fg say the file is ours
+  assert.deepEqual(table(`${latte}\nbg=#000000\nfg=#ffffff`).sky, "#04a5e5");
+});
+
+test("a palette file that cannot be read", () => {
+  const home = tempDir();
+  for (const file of [join(home, "none.env"), home]) {
+    const p = loadPalette(file);
+    assert.deepEqual([p.source, p.get("red"), p.problem], ["built-in", "#f38ba8", `${file}: cannot be read`]);
+  }
+  assert.equal(loadPalette("").problem, "");
 });
 
 test("a changed config or theme is read again, at most once a second", () => {
@@ -67,4 +112,10 @@ test("a changed config or theme is read again, at most once a second", () => {
   assert.equal(s.config.wrap, "shed");
   assert.equal(s.palette.get("red"), "#010203");
   assert.equal(s.found, true);
+  writeFileSync(env.OVER9K_CONFIG, "palette=~/none.env");
+  s.refresh(3000);
+  assert.match(s.palette.problem, /none\.env: cannot be read/);
+  writeFileSync(env.OVER9K_CONFIG, "palette=~/other.env\n");
+  s.refresh(5000);
+  assert.match(s.palette.problem, /other\.env/);
 });

@@ -41,7 +41,8 @@ export class Settings {
       this.config = loadConfig(this.env);
     }
     const file = paletteFile(this.env, this.config);
-    const palette = stamp(file);
+    // With the name, as every missing file has the same stamp
+    const palette = `${file} ${stamp(file)}`;
     if (palette !== this.paletteStamp) {
       this.paletteStamp = palette;
       this.palette = loadPalette(file);

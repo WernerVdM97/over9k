@@ -51,7 +51,7 @@ function defaults(): Config {
     day: "local",
     anchorFiles: [".git", ".ruby-version", ".shorten_folder_marker", "package.json"],
     colours: {
-      bar: "",
+      bar: "on_accent",
       dir_short: "fg_mute",
       git_clean: "ok",
       git_modified: "warn",

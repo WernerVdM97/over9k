@@ -95,8 +95,7 @@ export class Bar {
     this.data = data;
     this.plain = config.icons === "auto" ? width < PLAIN_BELOW : config.icons === "plain";
     this.icons = this.plain ? icons.plain : icons.nerd;
-    // on_accent as in nocap, so the two bars match. A palette with a `bar` means it.
-    this.barColour = config.colours.bar || (palette.hasBar ? "bg_sunk" : "on_accent");
+    this.barColour = config.colours.bar!;
     this.BG = this.bg(this.barColour);
   }
 

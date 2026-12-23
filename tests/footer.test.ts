@@ -101,6 +101,29 @@ test("a replaced session keeps the last row instead of throwing", () => {
   assert.ok(s.state.footer!.render(20).every((r) => visibleWidth(r) <= 20));
 });
 
+test("a palette the bar does not use is named by the doctor, never in the bar", async () => {
+  const s = start();
+  const before = s.state.footer!.render(200);
+  const file = join(home, "p.env");
+  const doctor = async (text: string) => {
+    writeFileSync(file, text);
+    process.env.OVER9K_PALETTE = file;
+    const mine = start();
+    await mine.run("doctor");
+    const row = mine.state.footer!.render(200);
+    process.env.OVER9K_PALETTE = "";
+    return { row, note: mine.state.notes[0]! };
+  };
+  const foreign = await doctor("base=#1e1e2e\ntext=#cdd6f4\nred=#010203");
+  assert.match(foreign.note, /^palette   built-in$/m);
+  assert.match(foreign.note, /^skipped   .*p\.env: .*Catppuccin.*huemax/m);
+  assert.deepEqual(foreign.row, before);
+  const stray = await doctor("text=#010203\nnord8=#010203");
+  assert.match(stray.note, /^palette   .*p\.env$/m);
+  assert.match(stray.note, /^unknown   text nord8 in the palette$/m);
+  assert.deepEqual(stray.row, before);
+});
+
 test("the command turns it off and on, and the doctor says what is read", async () => {
   const s = start();
   await sleep(50);
