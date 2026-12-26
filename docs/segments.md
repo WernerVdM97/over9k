@@ -8,7 +8,7 @@ Every tile in the bar comes from a segment: a file whose default export draws on
 | --- | --- | --- | --- |
 | `dir` | left | 90 | the directory, each folder cut to its shortest unique prefix |
 | `session` | left | 65 | the session's name, when it has one |
-| `git` | left | 70 | branch, behind, ahead, stashes, staged, modified, untracked |
+| `git` | left | 70 | branch, behind, ahead, stashes, conflicts, staged, modified, untracked |
 | `lens` | right | 40 | pi-lens: running language servers, red when one failed |
 | `status` | right | 10 | statuses of other extensions that no segment claims, three at most |
 | `ctx` | right | 90 | context used |

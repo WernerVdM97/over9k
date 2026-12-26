@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { nerd, plain } from "../lib/icons.ts";
 import { Segments } from "../lib/segments.ts";
 import { shortModel } from "../segments/model.ts";
-import { NOW, tempDir, text } from "./helpers.ts";
+import { draw, NOW, tempDir, text } from "./helpers.ts";
 
 const right = (over: Parameters<typeof text>[0], list: string) => text(over, `left=\nright=${list}`, 120)[0]!.trim();
 
@@ -13,6 +13,26 @@ test("no emoji in either icon set", () => {
   for (const icon of [...Object.values(nerd), ...Object.values(plain)]) {
     // Digits, * and + have the Emoji property too, but only as text
     assert.doesNotMatch(icon, /\p{Extended_Pictographic}|\p{Emoji_Presentation}/u);
+  }
+});
+
+test("git: the contract's order, and staged, edited and conflict each in their own colour", () => {
+  const git = { branch: "main", behind: 1, ahead: 2, stashes: 3, conflicts: 4, staged: 5, modified: 6, untracked: 7 };
+  for (const [icons, set] of [["nerd", nerd], ["plain", plain]] as const) {
+    const conf = `left=git\nright=\nicons=${icons}`;
+    assert.equal(
+      text({ git }, conf)[0]!.trim(),
+      `${set.branch} main ${set.behind} 1 ${set.ahead} 2 ${set.stash} 3 ${set.conflict} 4 ${set.staged} 5 ${set.modified} 6 ${set.untracked} 7`,
+    );
+    const row = draw({ git }, conf)[0]!;
+    // Mocha's error, ok and warn
+    for (const [icon, rgb] of [[set.conflict, "243;139;168"], [set.staged, "166;227;161"], [set.modified, "249;226;175"]]) {
+      assert.ok(row.includes(`\x1b[38;2;${rgb}m${icon} `), `${icons}: ${icon} is not ${rgb}`);
+    }
+  }
+  const own = draw({ git }, "left=git\nright=\ncolor_git_staged=#010203\ncolor_git_conflict=#040506\ncolor_git_modified=#070809")[0]!;
+  for (const [icon, rgb] of [[nerd.staged, "1;2;3"], [nerd.conflict, "4;5;6"], [nerd.modified, "7;8;9"]]) {
+    assert.ok(own.includes(`\x1b[38;2;${rgb}m${icon} `), `${icon} ignores its key`);
   }
 });
 

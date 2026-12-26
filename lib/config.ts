@@ -54,6 +54,8 @@ function defaults(): Config {
       bar: "on_accent",
       dir_short: "fg_mute",
       git_clean: "ok",
+      git_conflict: "error",
+      git_staged: "ok",
       git_modified: "warn",
       git_untracked: "info",
       git_ahead: "orange",

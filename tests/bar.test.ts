@@ -6,7 +6,7 @@ import { parseConfig } from "../lib/config.ts";
 import { parsePalette } from "../lib/palette.ts";
 import { data, draw, strip, text } from "./helpers.ts";
 
-const git = { branch: "feature/a-very-long-branch-name-for-width-testing", staged: 1, modified: 2, untracked: 3, ahead: 4, behind: 5, stashes: 6 };
+const git = { branch: "feature/a-very-long-branch-name-for-width-testing", staged: 1, modified: 2, untracked: 3, conflicts: 7, ahead: 4, behind: 5, stashes: 6 };
 const loaded: Partial<Data> = {
   git,
   cwd: "/home/ann/code/\u65E5\u672C\u8A9E-project",

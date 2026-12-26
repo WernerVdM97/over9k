@@ -6,6 +6,7 @@ export const nerd = {
   behind: "\uF01A", // fa-circle_down
   ahead: "\uF0EE", // fa-cloud_upload
   stash: "\uF51E", // oct-stack
+  conflict: "\uF071", // fa-exclamation_triangle
   staged: "\uF055", // fa-plus_circle
   modified: "\uF06A", // fa-exclamation_circle
   untracked: "\uF059", // fa-question_circle
@@ -33,6 +34,7 @@ export const plain: Icons = {
   behind: "\u2193",
   ahead: "\u2191",
   stash: "\u2261",
+  conflict: "~",
   staged: "+",
   modified: "!",
   untracked: "?",

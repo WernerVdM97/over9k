@@ -11,16 +11,17 @@ async function git(cwd: string, ...args: string[]): Promise<string> {
 }
 
 export function parseStatus(text: string): Git {
-  const g: Git = { branch: "", staged: 0, modified: 0, untracked: 0, ahead: 0, behind: 0, stashes: 0 };
+  const g: Git = { branch: "", staged: 0, modified: 0, untracked: 0, conflicts: 0, ahead: 0, behind: 0, stashes: 0 };
   for (const line of text.split("\n")) {
     if (line.startsWith("# branch.head ")) g.branch = line.slice(14);
     else if (line.startsWith("# branch.ab ")) {
       const m = /\+(\d+) -(\d+)/.exec(line);
       if (m) [g.ahead, g.behind] = [Number(m[1]), Number(m[2])];
     } else if (line.startsWith("? ")) g.untracked++;
-    else if (/^[12u] /.test(line)) {
+    else if (line.startsWith("u ")) g.conflicts++;
+    else if (/^[12] /.test(line)) {
       if (line[2] !== ".") g.staged++;
-      if (line[3] === "M" || line[3] === "D") g.modified++;
+      if (line[3] !== ".") g.modified++;
     }
   }
   if (g.branch === "(detached)") g.branch = "";

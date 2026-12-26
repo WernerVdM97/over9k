@@ -12,7 +12,8 @@ export default function git(bar: Bar): void {
   add(g.behind, "clean", icons.behind);
   add(g.ahead, "ahead", icons.ahead);
   add(g.stashes, "stash", icons.stash);
-  add(g.staged, "modified", icons.staged);
+  add(g.conflicts, "conflict", icons.conflict);
+  add(g.staged, "staged", icons.staged);
   add(g.modified, "modified", icons.modified);
   add(g.untracked, "untracked", icons.untracked);
   bar.tileRaw(70, "left", `${out} ${bar.RST}`);

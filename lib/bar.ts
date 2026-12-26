@@ -18,6 +18,7 @@ export interface Git {
   staged: number;
   modified: number;
   untracked: number;
+  conflicts: number;
   ahead: number;
   behind: number;
   stashes: number;

@@ -19,7 +19,9 @@ The format is nocap's. The file is parsed, never run. One `KEY=value` per line. 
 | `color_bar` | colour | `on_accent` | the bar's background, and the text on filled blocks |
 | `color_dir_short` | colour | `fg_mute` | the shortened part of a directory |
 | `color_git_clean` | colour | `ok` | branch name and commits behind |
-| `color_git_modified` | colour | `warn` | staged and modified files |
+| `color_git_conflict` | colour | `error` | files with a merge conflict |
+| `color_git_staged` | colour | `ok` | staged files |
+| `color_git_modified` | colour | `warn` | edited files: changed in the work tree, type changes and `git add -N` included |
 | `color_git_untracked` | colour | `info` | untracked files |
 | `color_git_ahead` | colour | `orange` | commits ahead |
 | `color_git_stash` | colour | `blue` | stashes |

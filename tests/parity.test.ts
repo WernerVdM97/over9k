@@ -52,7 +52,7 @@ test("over9k draws what nocap draws", { skip: !nocap && "NOCAP_HOME is not set" 
             env: { PATH: `${bin}:${process.env.PATH}`, HOME: home, TMPDIR: home, NOCAP_CONFIG: file, NOCAP_NOW: String(NOW / 1000), COLUMNS: String(width + 4), LC_ALL: "en_US.UTF-8" },
           }).trimEnd().split("\n");
           const ours = draw(
-            { ...c, env: { HOME: home }, cwd, provider: "acme", model: "acme-1", git: { branch: "feature/a-long-branch-name-to-shorten", staged: 1, modified: 0, untracked: 1, ahead: 0, behind: 0, stashes: 0 } },
+            { ...c, env: { HOME: home }, cwd, provider: "acme", model: "acme-1", git: { branch: "feature/a-long-branch-name-to-shorten", staged: 1, modified: 0, untracked: 1, conflicts: 0, ahead: 0, behind: 0, stashes: 0 } },
             `${conf}narrow_cols=76`, width,
           );
           const label = `${icons} ${wrap} ${width}`;

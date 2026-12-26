@@ -25,8 +25,8 @@ test("folders shorten to a unique prefix, anchors and the last stay whole", () =
 });
 
 test("porcelain v2 is counted, conflicts included", () => {
-  const g = parseStatus("# branch.oid 1\n# branch.head main\n# branch.ab +2 -3\n1 M. a\n1 .M b\n2 RD c\nu UU d\n? e\n! f");
-  assert.deepEqual(g, { branch: "main", ahead: 2, behind: 3, staged: 3, modified: 2, untracked: 1, stashes: 0 });
+  const g = parseStatus("# branch.oid 1\n# branch.head main\n# branch.ab +2 -3\n1 M. a\n1 .M b\n2 RD c\nu UU d\n1 .T g\n1 .A h\n? e\n! f");
+  assert.deepEqual(g, { branch: "main", ahead: 2, behind: 3, conflicts: 1, staged: 2, modified: 4, untracked: 1, stashes: 0 });
 });
 
 test("git: none, no commit yet, detached, stash, bare", async () => {
